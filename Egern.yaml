@@ -1,4 +1,4 @@
-# Loondrift for Egern · 3.1 · amilokane
+# Loondrift for Egern · 3.2 · amilokane
 # 版本规则：每次更新小数位加 1，满 10 进位（2.9 之后是 3.0）。
 # 在 Egern 内将自己的订阅添加到「Airport」。
 
@@ -13,10 +13,40 @@ asn_db_url: https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoL
 proxy_latency_test_url: https://cp.cloudflare.com/generate_204
 direct_latency_test_url: http://connectivitycheck.platform.hicloud.com/generate_204
 compat_route: false
-include_all_networks: true
+include_all_networks: false
 include_apns: false
+# 默认使用 Fake-IP（代理流量不触发本地 DNS 往返且零泄露），仅对局域网、推送、网络连通性探测、NTP、STUN 及常见路由器返回真实 IP。
 real_ip_domains:
-  - '*'
+  - '*.lan'
+  - '*.local'
+  - '*.localdomain'
+  - '*.home.arpa'
+  - '*.push.apple.com'
+  - 'captive.apple.com'
+  - '*.msftconnecttest.com'
+  - '*.msftncsi.com'
+  - 'connectivitycheck.platform.hicloud.com'
+  - 'connectivitycheck.gstatic.com'
+  - 'connect.rom.miui.com'
+  - 'wifi.vivo.com.cn'
+  - 'time.*.com'
+  - 'time.*.gov'
+  - 'time.*.edu.cn'
+  - 'time.*.apple.com'
+  - 'ntp.*.com'
+  - '*.ntp.org.cn'
+  - 'stun.*.*'
+  - 'stun.*.*.*'
+  - 'localhost.ptlogin2.qq.com'
+  - 'localhost.sec.qq.com'
+  - 'localhost.weixin.qq.com'
+  - 'localhost.work.weixin.qq.com'
+  - 'asusrouter.com'
+  - 'router.asus.com'
+  - 'miwifi.com'
+  - 'tplogin.cn'
+  - 'routerlogin.com'
+  - 'routerlogin.net'
 hijack_dns:
   - '*'
 dns:
@@ -32,7 +62,7 @@ dns:
       - https://223.5.5.5/dns-query
       - https://1.12.12.12/dns-query
   forward:
-    # 局域网域名交给当前网络系统 DNS。
+    # 局域网与路由器域名交给当前网络系统 DNS。
     - domain_suffix:
         match: local
         value: system
@@ -44,6 +74,9 @@ dns:
         value: system
     - domain_suffix:
         match: home.arpa
+        value: system
+    - proxy_rule_set:
+        match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Lan.yaml
         value: system
     # 默认走代理的服务先命中海外 DoH，避免其中个别域名被下面的国内集合抢先匹配。顺序与分流规则一致。
     - proxy_rule_set:
@@ -88,12 +121,16 @@ dns:
     - proxy_rule_set:
         match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Spotify.yaml
         value: PUBLIC-DOH
-    # 直连的国内 AI、国内域名（分流规则「国内综合」的域名部分）和默认直连的 Apple、Microsoft、PayPal 交给国内 DoH。
+    # 避免国内综合规则集中的 stripe 关键词抢先匹配海外 Stripe 辅助域名。
+    - domain_keyword:
+        match: stripe
+        value: PUBLIC-DOH
+    # 直连的国内 AI、国内综合（复用分流规则同一 URL 减少重复加载）和默认直连的 Apple、Microsoft、PayPal 交给国内 DoH。
     - proxy_rule_set:
         match: https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/egern/cn.yaml
         value: CN-DOH
     - proxy_rule_set:
-        match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/ChinaMax/ChinaMax_Domain.yaml
+        match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/ChinaMax/ChinaMax_All_No_Resolve.yaml
         value: CN-DOH
     - domain_suffix:
         match: cn
@@ -138,6 +175,7 @@ policy_groups:
         .+$
       icon: tray.and.arrow.down
 
+  # 总控
   - select:
       name: Proxy
       policies: [Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
@@ -149,50 +187,11 @@ policy_groups:
       flatten: true
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Static.png
 
+  # AI 与开发
   - select:
       name: AI
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [United States, Proxy, Smart, Hong Kong, Japan, Singapore, Taiwan, Other Regions, Manual, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/OpenAI.png
-
-  - select:
-      name: YouTube
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/YouTube.png
-
-  - select:
-      name: TikTok
-      policies: [Japan, Proxy, Smart, Hong Kong, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/TikTok.png
-
-  - select:
-      name: Telegram
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Telegram.png
-
-  - select:
-      name: Discord
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://icons.jennie.win/apps/Discord.png
-
-  - select:
-      name: Twitter
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Twitter.png
-
-  - select:
-      name: Meta
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Meta.png
-
-  - select:
-      name: Netflix
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Netflix.png
-
-  - select:
-      name: Spotify
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Spotify.png
 
   - select:
       name: Google
@@ -204,6 +203,49 @@ policy_groups:
       policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/GitHub.png
 
+  # 流媒体
+  - select:
+      name: YouTube
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/YouTube.png
+
+  - select:
+      name: TikTok
+      policies: [Japan, Proxy, Smart, Hong Kong, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/TikTok.png
+
+  - select:
+      name: Netflix
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Netflix.png
+
+  - select:
+      name: Spotify
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Spotify.png
+
+  # 社交通讯
+  - select:
+      name: Telegram
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Telegram.png
+
+  - select:
+      name: Discord
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Discord.png
+
+  - select:
+      name: Twitter
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Twitter.png
+
+  - select:
+      name: Meta
+      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Meta.png
+
+  # 常用直连
   - select:
       name: Apple
       policies: [DIRECT, Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
@@ -219,18 +261,9 @@ policy_groups:
       policies: [DIRECT, Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/PayPal.png
 
-  - select:
-      name: AdBlock
-      policies: [REJECT, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/AdBlock.png
-
-  - select:
-      name: Final
-      policies: [Proxy, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Stack.png
-
-  # 低于 1 倍（含 0 倍）的节点优先，1 倍与未标倍率的其次，高于 1 倍或「高倍」的排最后。
-  # 系数乘在节点评分上，越小越优先；高倍（>1）与低倍（<1）正则互斥，未命中的按 1 计。
+  # 节点池
+  # 低于 1 倍（含 0 倍或「低倍」）的节点优先，1 倍与未标倍率的其次，高于 1 倍或「高倍」的排最后。
+  # 系数乘在节点评分上，越小越优先；高倍（>1）与低倍（<1）按声明顺序匹配，未命中的按 1 计。
   # 独立的 0.5 兼容旧命名，v0.8 等版本号忽略。名称带「直连」的节点不参与自动选择。
   - smart:
       name: Smart
@@ -239,10 +272,10 @@ policy_groups:
       filter: '(?i)^(?!.*(?:直连|DIRECT)).+$'
       priorities:
         '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Auto.png
 
-  - auto_test:
+  - smart:
       name: Hong Kong
       policies: [Manual]
       flatten: true
@@ -250,28 +283,23 @@ policy_groups:
         (?ix)
           🇭🇰 | 香港 | [沪深广京杭莞苏粤]港
         | (?<![a-z]) (?: HKG? | hong\s*kong ) (?![a-z])
-      interval: 600
-      timeout: 5
-      tolerance: 50
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/HongKong.png
 
-  - auto_test:
+  - smart:
       name: Japan
       policies: [Manual]
       flatten: true
       filter: |-
         (?ix)
-          🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | [沪深广京杭莞苏粤]日
+          🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
+        | [沪深广京杭莞苏粤]日
         | (?<![a-z]) (?:
-              JPN? | japan | tokyo | osaka | kyoto
+              JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
             | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
           ) (?![a-z])
-      interval: 600
-      timeout: 5
-      tolerance: 50
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Japan.png
 
-  - auto_test:
+  - smart:
       name: United States
       policies: [Manual]
       flatten: true
@@ -281,19 +309,21 @@ policy_groups:
         | 纽约 | 紐約 | 洛杉矶 | 洛杉磯 | 旧金山 | 舊金山 | 芝加哥 | 休斯顿 | 休斯頓
         | 迈阿密 | 邁阿密 | 西雅图 | 西雅圖 | 波士顿 | 波士頓 | 华盛顿 | 華盛頓
         | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣地亚哥 | 聖地亞哥
+        | 达拉斯 | 達拉斯 | 凤凰城 | 鳳凰城 | 亚特兰大 | 亞特蘭大 | 丹佛
+        | 盐湖城 | 鹽湖城 | 波特兰 | 波特蘭 | 硅谷 | 矽谷 | 俄勒冈 | 俄勒岡
+        | 弗吉尼亚 | 弗吉尼亞 | 维吉尼亚 | 維吉尼亞 | 阿什本 | 新泽西 | 新澤西
         | (?<![a-z]) (?:
               USA? | united\s*states
             | los\s*angeles | new\s*york | san\s*francisco | chicago | houston | miami
             | seattle | boston | washington | las\s*vegas | san\s*jose | san\s*diego | denver
+            | dallas | phoenix | atlanta | salt\s*lake(?:\s*city)? | portland
+            | silicon\s*valley | oregon | virginia | ashburn | new\s*jersey | newark
             | LAX | SJC | SFO | ORD | JFK | DFW | IAD | PHX | ATL | BOS | MIA | EWR
-            | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP
+            | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP | SEA | LAS | DEN | SAN
           ) (?![a-z])
-      interval: 600
-      timeout: 5
-      tolerance: 50
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/America.png
 
-  - auto_test:
+  - smart:
       name: Singapore
       policies: [Manual]
       flatten: true
@@ -301,22 +331,17 @@ policy_groups:
         (?ix)
           🇸🇬 | 新加坡 | 狮城 | 獅城 | [沪深广京杭莞苏粤]新
         | (?<![a-z]) (?: SGP? | SIN | singapore ) (?![a-z])
-      interval: 600
-      timeout: 5
-      tolerance: 50
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Singapore.png
 
-  - auto_test:
+  - smart:
       name: Taiwan
       policies: [Manual]
       flatten: true
       filter: |-
         (?ix)
-          🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 高雄 | [沪深广京杭莞苏粤]台
-        | (?<![a-z]) (?: TWN? | TPE | taiwan ) (?![a-z])
-      interval: 600
-      timeout: 5
-      tolerance: 50
+          🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 台中 | 臺中 | 高雄 | 彰化 | 新北 | 桃园 | 桃園
+        | [沪深广京杭莞苏粤]台
+        | (?<![a-z]) (?: TWN? | TPE | KHH | TSA | taiwan | taipei | taichung | kaohsiung | hinet ) (?![a-z])
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Taiwan.png
 
   - select:
@@ -327,28 +352,44 @@ policy_groups:
         (?ix)^
         (?!.*(?:
             🇭🇰 | 香港 | [沪深广京杭莞苏粤][港日美新台]
-          | 🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都
+          | 🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
           | 🇺🇸 | 美国 | 美國 | 美西 | 美东 | 美東
           | 纽约 | 紐約 | 洛杉矶 | 洛杉磯 | 旧金山 | 舊金山 | 芝加哥 | 休斯顿 | 休斯頓
           | 迈阿密 | 邁阿密 | 西雅图 | 西雅圖 | 波士顿 | 波士頓 | 华盛顿 | 華盛頓
           | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣地亚哥 | 聖地亞哥
+          | 达拉斯 | 達拉斯 | 凤凰城 | 鳳凰城 | 亚特兰大 | 亞特蘭大 | 丹佛
+          | 盐湖城 | 鹽湖城 | 波特兰 | 波特蘭 | 硅谷 | 矽谷 | 俄勒冈 | 俄勒岡
+          | 弗吉尼亚 | 弗吉尼亞 | 维吉尼亚 | 維吉尼亞 | 阿什本 | 新泽西 | 新澤西
           | 🇸🇬 | 新加坡 | 狮城 | 獅城
-          | 🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 高雄
+          | 🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 台中 | 臺中 | 高雄 | 彰化 | 新北 | 桃园 | 桃園
           | (?<![a-z]) (?:
                 HKG? | hong\s*kong
-              | JPN? | japan | tokyo | osaka | kyoto
+              | JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
               | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
               | USA? | united\s*states
               | los\s*angeles | new\s*york | san\s*francisco | chicago | houston | miami
               | seattle | boston | washington | las\s*vegas | san\s*jose | san\s*diego | denver
+              | dallas | phoenix | atlanta | salt\s*lake(?:\s*city)? | portland
+              | silicon\s*valley | oregon | virginia | ashburn | new\s*jersey | newark
               | LAX | SJC | SFO | ORD | JFK | DFW | IAD | PHX | ATL | BOS | MIA | EWR
-              | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP
+              | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP | SEA | LAS | DEN | SAN
               | SGP? | SIN | singapore
-              | TWN? | TPE | taiwan
+              | TWN? | TPE | KHH | TSA | taiwan | taipei | taichung | kaohsiung | hinet
             ) (?![a-z])
         ))
         .+$
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/WorldMap.png
+
+  # 兜底开关
+  - select:
+      name: AdBlock
+      policies: [REJECT, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/AdBlock.png
+
+  - select:
+      name: Final
+      policies: [Proxy, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Stack.png
 
 rules:
   # DNS 上游：海外 DoH 走代理，国内 DoH 直连。
@@ -387,10 +428,15 @@ rules:
       policy: DIRECT
       no_resolve: true
       update_interval: 86400
+  # 防止广告拦截规则集误伤微软证书吊销列表。
+  - domain:
+      match: crl.microsoft.com
+      policy: Microsoft
   - rule_set:
       name: 广告拦截
       match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/AdvertisingLite/AdvertisingLite_All_No_Resolve.yaml
       policy: AdBlock
+      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: 广告拦截补充
@@ -515,21 +561,20 @@ rules:
       no_resolve: true
       update_interval: 86400
 
-  # 国内、海外与兜底
+  # 国内与兜底
+  # 避免国内综合规则集中的 stripe 关键词抢先匹配海外 Stripe 辅助域名（stripe.com 已由上方「海外AI」接管）。
+  - domain_keyword:
+      match: stripe
+      policy: Proxy
   - rule_set:
       name: 国内综合
       match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/ChinaMax/ChinaMax_All_No_Resolve.yaml
       policy: DIRECT
+      no_resolve: true
       update_interval: 86400
   - domain_suffix:
       match: cn
       policy: DIRECT
-  - rule_set:
-      name: 非中国域名
-      match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Global.yaml
-      policy: Proxy
-      no_resolve: true
-      update_interval: 86400
   # 规则集未收录、直接以中国大陆 IP 建立连接的目标直连，不触发本地 DNS 解析以防泄露。
   - geoip:
       match: CN

@@ -7,7 +7,7 @@
 <p><strong>轻量、零泄露、开箱即用的 iOS 分流配置（Egern &amp; Loon）</strong></p>
 
 <p>
-  <a href="Egern.yaml"><img src="https://img.shields.io/badge/Egern-v3.1-0d9488?style=flat-square&logo=apple&logoColor=white" alt="Egern v3.1" /></a>
+  <a href="Egern.yaml"><img src="https://img.shields.io/badge/Egern-v3.2-0d9488?style=flat-square&logo=apple&logoColor=white" alt="Egern v3.2" /></a>
   <a href="Loon.conf"><img src="https://img.shields.io/badge/Loon-v1.0.3-0284c7?style=flat-square&logo=safari&logoColor=white" alt="Loon v1.0.3" /></a>
   <a href="plugin/ip-attribution.yaml"><img src="https://img.shields.io/badge/IP%20Attribution-242%20Rules-10b981?style=flat-square" alt="IP Attribution" /></a>
   <a href="plugin/LICENSE"><img src="https://img.shields.io/badge/Plugin-GPL--3.0-334155?style=flat-square" alt="GPL-3.0" /></a>
@@ -29,8 +29,8 @@
 
 | 特性 | 说明 |
 | :--- | :--- |
-| **全量 Real-IP 零泄露 DNS** | 纯 IP 加密 DoH 分流：国内与节点解析直连阿里 / 腾讯 DoH，海外与未知域名经代理走 Cloudflare / Google DoH，无明文泄露 |
-| **智能倍率权重与自动测速** | `Smart` 按延迟、抖动与成功率评分并加权 `<1x` / `1x` / `>1x` 倍率；五大主力地区每 10 分钟自动测速选优 |
+| **Fake-IP 零泄露 DoH 架构** | 默认 Fake-IP 降低海外建连延迟，仅对局域网、推送、连通性探测、NTP/STUN 及常见路由器返回真 IP；纯 IP 加密 DoH 分流无明文泄露 |
+| **全链路 Smart 智能选优** | `Smart` 按延迟、抖动与成功率评分并加权 `<1x` / `1x` / `>1x` 倍率；五大主力地区同步采用 `smart` 健康度选优，减少误切换断连 |
 | **AI 与主流服务精细分流** | DeepSeek、豆包等国内 AI 自动直连；ChatGPT、Claude、Gemini、Grok、Cursor、Copilot 等海外 AI 独立聚合 |
 | **开箱即用去广告与增强** | Egern 内置 13 个精选模块（App 去广告、YouTube 增强、WeatherKit、IP 归属地），统一 24h 自动更新 |
 
@@ -42,7 +42,7 @@
 
 | 客户端 | 文件 | 版本 | 远程导入链接 |
 | :--- | :--- | :---: | :--- |
-| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.1` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
+| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.2` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
 | **Loon** | [`Loon.conf`](Loon.conf) | `1.0.3` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Loon.conf` |
 | **Loon 插件** | [`plugin/ip-attribution.plugin`](plugin/ip-attribution.plugin) | — | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.plugin` |
 
@@ -60,21 +60,22 @@
 3. **开启 MitM**：在 Egern 生成、安装并在 iOS 系统中信任证书，开启全局 MitM 以启用去广告与增强模块。
 
 > [!TIP]
-> - `Smart` 策略组需使用支持 `smart` 类型的最新版 Egern；若无节点请先升级客户端。
-> - ChatGPT、Claude、Gemini 等海外 AI 常屏蔽香港节点；当 `Smart` 选到香港时，直接在 `AI` 组切至 `Manual` 或美 / 日 / 新 / 台即可。
+> - `Smart` 与五大地区策略组均使用 `smart` 类型，需搭配支持 `smart` 的最新版 Egern；若无节点请先升级客户端。
+> - `AI` 默认走 `United States`、`TikTok` 默认走 `Japan` 以避开香港节点限制；如需其他地区可直接在对应策略组内切换。
 
 ### 策略组一览（25 个可见组）
 
-按日常操作频率自上而下排布，高频总控置顶：
+按「总控 → 业务品类 → 节点池 → 兜底开关」自上而下排布，结构清晰：
 
 | 层级 | 策略组 | 默认出口 | 说明 |
 | :--- | :--- | :---: | :--- |
 | **总控** | `Proxy` / `Manual` | `Smart` / 全节点 | 主出口与全量手动选节点，首页置顶 |
-| **高频** | `AI` / `YouTube` / `TikTok` / `Telegram` / `Discord` | `Proxy`（TikTok 默认 `Japan`） | 海外 AI 聚合与高频切区服务 |
-| **海外** | `Twitter` / `Meta` / `Netflix` / `Spotify` / `Google` / `GitHub` | `Proxy` | `Meta` 覆盖 Threads、Facebook、Instagram、WhatsApp |
-| **直连** | `Apple` / `Microsoft` / `PayPal` | `DIRECT` | 默认直连降延迟与风控，可随时切代理 |
-| **兜底** | `AdBlock` / `Final` | `REJECT` / `Proxy` | 广告总开关与未命中兜底 |
-| **节点池** | `Smart` / `Hong Kong` / `Japan` / `United States` / `Singapore` / `Taiwan` / `Other Regions` | 自动优选 / 手动 | 五大地区 600s 自动测速（5s 超时 / 50ms 容差），其余归入 `Other Regions` |
+| **AI 与开发** | `AI` / `Google` / `GitHub` | `Proxy`（AI 默认 `United States`） | 海外 AI 聚合、Google/FCM 与开源生态 |
+| **流媒体** | `YouTube` / `TikTok` / `Netflix` / `Spotify` | `Proxy`（TikTok 默认 `Japan`） | 音视频流媒体集中分组 |
+| **社交通讯** | `Telegram` / `Discord` / `Twitter` / `Meta` | `Proxy` | `Meta` 覆盖 Threads、Facebook、Instagram、WhatsApp |
+| **常用直连** | `Apple` / `Microsoft` / `PayPal` | `DIRECT` | 默认直连降延迟与风控，可随时切代理 |
+| **节点池** | `Smart` / `Hong Kong` / `Japan` / `United States` / `Singapore` / `Taiwan` / `Other Regions` | 智能选优 / 手动 | 五大地区均采用 `smart` 健康度选优（平滑抖动与切换滞回），其余归入 `Other Regions` |
+| **兜底开关** | `AdBlock` / `Final` | `REJECT` / `Proxy` | 广告总开关与未命中兜底，稳居最底 |
 
 <details>
 <summary><strong>Smart 倍率权重与地区识别规则</strong></summary>
@@ -85,26 +86,26 @@
 
 | 节点倍率特征 | 系数 | 调度策略 |
 | :--- | :---: | :--- |
-| `<1x`（含 `0x`），如 `0.5x`、`x0.8`、`0.2倍`、`0x`、`0.5` | `0.1` | 优先选用 |
+| `<1x`（含 `0x` 或「低倍」），如 `0.5x`、`x0.8`、`0.2倍`、`0x`、`0.5` | `0.1` | 优先选用 |
 | `1x` 或未标倍率（自动忽略 `v0.8` 等版本号） | `1` | 正常参与 |
 | `>1x` 或含「高倍」，如 `1.5x`、`2x`、`倍率:3` | `10` | 尽量避开 |
 
-五大地区自动识别国旗、繁简中英文地名、机场三字码（如 `LAX`、`HND`、`SIN`、`TPE`）及中转简称（如 `沪港`、`深日`、`广美`）。
+五大地区自动识别国旗、繁简中英文地名、常见三字码（如 `LAX`、`SEA`、`HND`、`SIN`、`TPE`、`KHH`）、台湾 `Hinet` 及中转简称（如 `沪港`、`深日`、`广美`）。
 
 </details>
 
 <details>
-<summary><strong>Real-IP 零泄露 DNS 架构</strong></summary>
+<summary><strong>Fake-IP 与纯 IP DoH 零泄露架构</strong></summary>
 
 <br />
 
-启用 `real_ip_domains: ['*']` 与 `hijack_dns: ['*']`，所有 DoH 上游均为纯 IP，引导 DNS 为 `223.5.5.5` / `119.29.29.29`：
+默认使用 Fake-IP（代理流量免本地 DNS 往返且零泄露），`real_ip_domains` 仅放行局域网、APNs 推送、Captive Portal 连通性探测、NTP/STUN、微信/QQ 本地回环与常见路由器域名；同时启用 `hijack_dns: ['*']`，所有 DoH 上游均为纯 IP，引导 DNS 为 `223.5.5.5` / `119.29.29.29`：
 
 | 匹配范围 | 上游 DNS | 路径 |
 | :--- | :--- | :---: |
-| `.local` / `.lan` / `.localdomain` / `.home.arpa` | 系统 DNS | 当前网络 |
-| 国内 AI / `ChinaMax` / `.cn` / Apple / Microsoft / PayPal | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | `DIRECT` |
-| 海外服务规则集 & 其余未知域名 | Cloudflare & Google DoH（`1.1.1.1` / `8.8.8.8`） | 经 `Proxy` |
+| `.local` / `.lan` / `.localdomain` / `.home.arpa` / `Lan` | 系统 DNS | 当前网络 |
+| 国内 AI / `ChinaMax`（与分流复用同一规则集）/ `.cn` / Apple / Microsoft / PayPal | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | `DIRECT` |
+| 海外服务规则集 / `stripe` & 其余未知域名 | Cloudflare & Google DoH（`1.1.1.1` / `8.8.8.8`） | 经 `Proxy` |
 | 代理节点自身域名（`proxy_nameservers`） | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | 强制直连 |
 
 所有默认代理服务规则集均位于国内集合之前，避免个别域名被国内集合抢先命中。
@@ -174,7 +175,7 @@
 | **Loon 规则** | [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Loon) |
 | **AI & 广告补充** | [VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules) / [RiverFlowsInUUU/RFU-Rules](https://github.com/RiverFlowsInUUU/RFU-Rules) |
 | **模块与插件** | [Egern Hub](https://egern.pages.dev/) / [IBL3ND/module](https://github.com/IBL3ND/module) / [可莉插件中心](https://hub.kelee.one/) |
-| **IP 归属地 & 图标** | [SunsetMkt/anti-ip-attribution](https://github.com/SunsetMkt/anti-ip-attribution) / [AIsouler/MyClash](https://github.com/AIsouler/MyClash) |
+| **IP 归属地 & 图标** | [SunsetMkt/anti-ip-attribution](https://github.com/SunsetMkt/anti-ip-attribution) / [AIsouler/MyClash](https://github.com/AIsouler/MyClash) / [Koolson/Qure](https://github.com/Koolson/Qure) |
 
 ---
 

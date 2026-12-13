@@ -14,9 +14,26 @@ compat_arguments_desc: PROXY 为代理规则使用的策略名称。
 
 rules:
 
+  # 防止模块内宽泛域名后缀抢先放行 STUN / WebRTC 穿透探测
+  - protocol:
+      match: "stun"
+      policy: REJECT
+  - domain_wildcard:
+      match: "stun.*"
+      policy: REJECT
+
   # 哔哩哔哩
   - domain:
       match: "httpdns.bilivideo.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "ad.bilibili.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "cm.adcommon.bilibili.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "cm.bilibili.com"
       policy: REJECT
   - ip_cidr:
       match: "47.101.175.206/32"
@@ -119,10 +136,22 @@ rules:
 
   # 微博
   - domain_suffix:
+      match: "ad.weibo.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "alitui.weibo.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "uve.weibo.com"
+      policy: REJECT
+  - domain_suffix:
       match: "weibo.cn"
       policy: "{{{PROXY}}}"
   - domain_suffix:
       match: "weibo.com"
+      policy: "{{{PROXY}}}"
+  - domain_suffix:
+      match: "weibo.com.cn"
       policy: "{{{PROXY}}}"
   - domain_suffix:
       match: "weibocdn.com"
@@ -136,11 +165,20 @@ rules:
   - domain_suffix:
       match: "sinaimg.cn"
       policy: "{{{PROXY}}}"
-  - domain_keyword:
-      match: "weibo"
-      policy: "{{{PROXY}}}"
 
   # 百度贴吧
+  - domain:
+      match: "hm.baidu.com"
+      policy: REJECT
+  - domain:
+      match: "httpsdns.baidu.com"
+      policy: REJECT
+  - domain:
+      match: "httpdns.baidu.com"
+      policy: REJECT
+  - domain:
+      match: "httpdns.baidubce.com"
+      policy: REJECT
   - domain:
       match: "tieba.baidu.com"
       policy: "{{{PROXY}}}"
@@ -157,12 +195,6 @@ rules:
       match: "gsp0.baidu.com"
       policy: "{{{PROXY}}}"
   - domain:
-      match: "hm.baidu.com"
-      policy: "{{{PROXY}}}"
-  - domain:
-      match: "www.baidu.com"
-      policy: "{{{PROXY}}}"
-  - domain:
       match: "tiebac.baidu.com"
       policy: "{{{PROXY}}}"
   - ip_cidr:
@@ -170,16 +202,7 @@ rules:
       policy: "{{{PROXY}}}"
       no_resolve: true
   - domain:
-      match: "httpsdns.baidu.com"
-      policy: "{{{PROXY}}}"
-  - domain:
       match: "c.tieba.baidu.com"
-      policy: "{{{PROXY}}}"
-  - domain:
-      match: "httpdns.baidu.com"
-      policy: "{{{PROXY}}}"
-  - domain:
-      match: "httpdns.baidubce.com"
       policy: "{{{PROXY}}}"
 
   # 微信
@@ -214,6 +237,21 @@ rules:
       no_resolve: true
 
   # 抖音
+  - domain:
+      match: "ad.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "applog.zijieapi.com"
+      policy: REJECT
+  - domain:
+      match: "analytics.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "pangolin.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "gecko-pangle-lf.snssdk.com"
+      policy: REJECT
   - domain_keyword:
       match: "core-c-lq"
       policy: "{{{PROXY}}}"
@@ -265,6 +303,9 @@ rules:
   - domain_suffix:
       match: "snssdk.com"
       policy: "{{{PROXY}}}"
+  - domain_suffix:
+      match: "amemv.com"
+      policy: "{{{PROXY}}}"
 
   # 头条
   - domain_suffix:
@@ -272,6 +313,9 @@ rules:
       policy: "{{{PROXY}}}"
 
   # 快手
+  - domain:
+      match: "cm.ad.gifshow.com"
+      policy: REJECT
   - domain_suffix:
       match: "gifshow.com"
       policy: "{{{PROXY}}}"
@@ -280,6 +324,12 @@ rules:
       policy: "{{{PROXY}}}"
 
   # 小红书
+  - domain:
+      match: "t-ads.xiaohongshu.com"
+      policy: REJECT
+  - domain:
+      match: "apm-track.xiaohongshu.com"
+      policy: REJECT
   - domain_suffix:
       match: "xiaohongshu.com"
       policy: "{{{PROXY}}}"
@@ -589,6 +639,9 @@ rules:
       policy: "{{{PROXY}}}"
 
   # 西瓜视频
+  - domain:
+      match: "v3-ad.ixigua.com"
+      policy: REJECT
   - domain_suffix:
       match: "ixigua.com"
       policy: "{{{PROXY}}}"
@@ -599,20 +652,36 @@ rules:
       policy: "{{{PROXY}}}"
 
   # 豆瓣
+  - domain:
+      match: "erebor.douban.com"
+      policy: REJECT
   - ip_cidr:
       match: "119.29.29.98/32"
       policy: REJECT
       no_resolve: true
+  - domain_suffix:
+      match: "douban.com"
+      policy: "{{{PROXY}}}"
   - ip_cidr:
       match: "120.53.130.158/32"
       policy: "{{{PROXY}}}"
       no_resolve: true
-  - domain:
-      match: "frodo.douban.com"
+  - ip_cidr:
+      match: "49.233.242.15/32"
       policy: "{{{PROXY}}}"
-  - domain:
-      match: "www.douban.com"
+      no_resolve: true
+  - ip_cidr:
+      match: "81.70.124.99/32"
       policy: "{{{PROXY}}}"
+      no_resolve: true
+  - ip_cidr:
+      match: "81.70.125.19/32"
+      policy: "{{{PROXY}}}"
+      no_resolve: true
+  - ip_cidr:
+      match: "140.143.177.206/32"
+      policy: "{{{PROXY}}}"
+      no_resolve: true
 
   # 酷安
   - domain:
@@ -659,6 +728,18 @@ rules:
       policy: "{{{PROXY}}}"
 
   # 网易云音乐
+  - domain:
+      match: "httpdns.n.netease.com"
+      policy: REJECT
+  - domain:
+      match: "admusicpic.music.126.net"
+      policy: REJECT
+  - domain:
+      match: "iadmusicmat.music.126.net"
+      policy: REJECT
+  - domain:
+      match: "iadmusicmatvideo.music.126.net"
+      policy: REJECT
   - domain_suffix:
       match: "music.163.com"
       policy: "{{{PROXY}}}"
@@ -764,6 +845,15 @@ rules:
       match: "47.100.127.239/32"
       policy: "{{{PROXY}}}"
       no_resolve: true
+  - domain_suffix:
+      match: "look.163.com"
+      policy: "{{{PROXY}}}"
+  - domain_suffix:
+      match: "crush.163.com"
+      policy: "{{{PROXY}}}"
+  - domain:
+      match: "fp-upload.dun.163.com"
+      policy: "{{{PROXY}}}"
 
   # Lofter
   - domain_suffix:
@@ -819,6 +909,12 @@ rules:
   - domain_suffix:
       match: "img.douyucdn.cn"
       policy: DIRECT
+  - domain:
+      match: "rtbapi.douyucdn.cn"
+      policy: REJECT
+  - domain:
+      match: "wan.douyu.com"
+      policy: REJECT
   - domain_suffix:
       match: "douyucdn.cn"
       policy: "{{{PROXY}}}"
@@ -834,33 +930,24 @@ rules:
       match: "bbs-api.miyoushe.com"
       policy: "{{{PROXY}}}"
 
-  # 豆瓣（续）
-  - domain_suffix:
-      match: "douban.com"
-      policy: "{{{PROXY}}}"
-  - ip_cidr:
-      match: "49.233.242.15/32"
-      policy: "{{{PROXY}}}"
-      no_resolve: true
-  - ip_cidr:
-      match: "81.70.124.99/32"
-      policy: "{{{PROXY}}}"
-      no_resolve: true
-  - ip_cidr:
-      match: "81.70.125.19/32"
-      policy: "{{{PROXY}}}"
-      no_resolve: true
-  - ip_cidr:
-      match: "140.143.177.206/32"
-      policy: "{{{PROXY}}}"
-      no_resolve: true
-
   # 小黑盒
   - domain:
       match: "api.xiaoheihe.cn"
       policy: "{{{PROXY}}}"
 
   # QQ音乐
+  - domain:
+      match: "tmead.y.qq.com"
+      policy: REJECT
+  - domain:
+      match: "tmeadbak.y.qq.com"
+      policy: REJECT
+  - domain:
+      match: "tmeadcomm.y.qq.com"
+      policy: REJECT
+  - domain:
+      match: "stat.y.qq.com"
+      policy: REJECT
   - domain:
       match: "y.qq.com"
       policy: DIRECT
@@ -874,6 +961,15 @@ rules:
       policy: "{{{PROXY}}}"
 
   # Soul
+  - domain:
+      match: "ad-r.soulapp.cn"
+      policy: REJECT
+  - domain:
+      match: "ad-reward.soulapp.cn"
+      policy: REJECT
+  - domain:
+      match: "soul-ad.soulapp.cn"
+      policy: REJECT
   - domain:
       match: "china-img.soulapp.cn"
       policy: DIRECT
@@ -905,23 +1001,4 @@ rules:
   # IT之家
   - domain:
       match: "cmt.ithome.com"
-      policy: "{{{PROXY}}}"
-
-  # 抖音（补充）
-  - domain_suffix:
-      match: "amemv.com"
-      policy: "{{{PROXY}}}"
-
-  # 网易云音乐（补充）
-  - domain:
-      match: "httpdns.n.netease.com"
-      policy: REJECT
-  - domain_suffix:
-      match: "look.163.com"
-      policy: "{{{PROXY}}}"
-  - domain_suffix:
-      match: "crush.163.com"
-      policy: "{{{PROXY}}}"
-  - domain:
-      match: "fp-upload.dun.163.com"
       policy: "{{{PROXY}}}"

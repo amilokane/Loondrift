@@ -1,11 +1,11 @@
-# Loondrift for Egern · 3.2 · amilokane
+# Loondrift for Egern · 3.3 · amilokane
 # 版本规则：每次更新小数位加 1，满 10 进位（2.9 之后是 3.0）。
 # 在 Egern 内将自己的订阅添加到「Airport」。
 
 ipv6: false
 allow_external_connections: false
 vif_only: true
-block_quic: true
+# 不显式设置全局 block_quic，启用 Egern 协议默认值（Trojan/VLESS/VMess/AnyTLS 等 TCP 协议自动阻断 QUIC，Hysteria2/TUIC/WireGuard 等原生 UDP 协议与直连自动放行）。
 close_connections_on_policy_change: true
 hide_vpn_icon: false
 geoip_db_url: https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country.mmdb
@@ -15,7 +15,7 @@ direct_latency_test_url: http://connectivitycheck.platform.hicloud.com/generate_
 compat_route: false
 include_all_networks: false
 include_apns: false
-# 默认使用 Fake-IP（代理流量不触发本地 DNS 往返且零泄露），仅对局域网、推送、网络连通性探测、NTP、STUN 及常见路由器返回真实 IP。
+# 默认使用 Fake-IP（代理流量不触发本地 DNS 往返且零泄露），仅对局域网、推送、网络连通性探测、NTP 及常见路由器返回真实 IP（移除 STUN 以彻底阻断 WebRTC 真实 IP 探测）。
 real_ip_domains:
   - '*.lan'
   - '*.local'
@@ -35,8 +35,6 @@ real_ip_domains:
   - 'time.*.apple.com'
   - 'ntp.*.com'
   - '*.ntp.org.cn'
-  - 'stun.*.*'
-  - 'stun.*.*.*'
   - 'localhost.ptlogin2.qq.com'
   - 'localhost.sec.qq.com'
   - 'localhost.weixin.qq.com'
@@ -62,6 +60,16 @@ dns:
       - https://223.5.5.5/dns-query
       - https://1.12.12.12/dns-query
   forward:
+    # 阻断系统 DDR 与浏览器内置 DoH 自动升级探测及 STUN 域名解析，防止绕过 Fake-IP 与 WebRTC 泄露。
+    - domain:
+        match: _dns.resolver.arpa
+        value: reject
+    - domain:
+        match: use-application-dns.net
+        value: reject
+    - domain_wildcard:
+        match: 'stun.*'
+        value: reject
     # 局域网与路由器域名交给当前网络系统 DNS。
     - domain_suffix:
         match: local
@@ -121,9 +129,30 @@ dns:
     - proxy_rule_set:
         match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Spotify.yaml
         value: PUBLIC-DOH
-    # 避免国内综合规则集中的 stripe 关键词抢先匹配海外 Stripe 辅助域名。
+    # 避免国内 AI 与国内综合规则集抢先匹配锁国区的国产大模型国际站、Stripe 辅助域名及海外测漏站点。
+    - domain_suffix:
+        match: qwen.ai
+        value: PUBLIC-DOH
+    - domain_suffix:
+        match: qwenlm.ai
+        value: PUBLIC-DOH
+    - domain_suffix:
+        match: z.ai
+        value: PUBLIC-DOH
+    - domain_suffix:
+        match: minimax.io
+        value: PUBLIC-DOH
+    - domain_suffix:
+        match: moonshot.ai
+        value: PUBLIC-DOH
     - domain_keyword:
         match: stripe
+        value: PUBLIC-DOH
+    - domain_keyword:
+        match: browserleaks
+        value: PUBLIC-DOH
+    - domain_suffix:
+        match: whatismyip.com
         value: PUBLIC-DOH
     # 直连的国内 AI、国内综合（复用分流规则同一 URL 减少重复加载）和默认直连的 Apple、Microsoft、PayPal 交给国内 DoH。
     - proxy_rule_set:
@@ -162,18 +191,33 @@ policy_groups:
       hidden: true
       urls: []
       update_interval: 86400
-      # 流量、到期、官网等提示条目在这里统一排除，后面的分组只写各自的匹配条件。
+      # 流量、到期、官网等提示条目在这里统一排除，收紧上下文避免误杀「套餐A」「订阅专享」「重置版」「频道解锁」等正常节点。
       filter: |-
         (?ix)^
         (?!.*(?:
-            剩余 | 到期 | 过期 | 有效期 | 重置
-          | 套餐 | 订阅 | 续费 | 公告 | 通知
-          | 官网 | 官方网站 | 网址 | 群组 | 频道 | 失联 | 维护 | 故障 | 客服 | https?://
+            剩余 | 到期 | 过期 | 有效期 | 续费 | 公告 | 通知
+          | 官网 | 官方网站 | 网址 | 群组 | 失联 | 维护 | 故障 | 客服 | https?://
+          | 套餐 \s* [:：] | (?:当前|购买|升级|续订) \s* 套餐
+          | 订阅 \s* (?:[:：]|地址|链接|说明|更新|异常|失败) | 更新 \s* 订阅
+          | 重置 \s* (?:[:：]|日|时间|倒计时|\d) | (?:流量|下次|距离|每月|账单|\d+\s*[号日天]) \s* 重置
+          | 频道 \s* [:：] | (?:TG|Telegram|电报|官方|通知|公告|发布|交流) \s* 频道
           | 流量 \s* (?: [:：] | \d (?! [\d.]* \s* (?: 倍 | [x*×✕✖⨯⨉] ) ) )
-          | \b (?: traffic | remaining\s+(?:traffic|data) | expir(?:e|es|ed|y|ation) | reset ) \b
+          | \b (?:
+                remaining\s+(?:traffic|data)
+              | expir(?:e|es|ed|y|ation)
+              | (?:traffic|data|next|monthly|billing)\s+reset
+              | reset \s* (?:[:：]|(?:in|on|day|date)\b|\d)
+              | traffic \s* [:：]
+            )
         ))
         .+$
       icon: tray.and.arrow.down
+
+  # 兼容部分第三方转换模块硬编码的大写 PROXY 策略名，隐藏不占 UI。
+  - select:
+      name: PROXY
+      policies: [Proxy]
+      hidden: true
 
   # 总控
   - select:
@@ -280,9 +324,15 @@ policy_groups:
       policies: [Manual]
       flatten: true
       filter: |-
-        (?ix)
-          🇭🇰 | 香港 | [沪深广京杭莞苏粤]港
-        | (?<![a-z]) (?: HKG? | hong\s*kong ) (?![a-z])
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇭🇰 | 香港 | [沪深广京杭莞苏粤]港
+          | (?<![a-z]) (?: HKG? | hong\s*kong ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/HongKong.png
 
   - smart:
@@ -290,13 +340,19 @@ policy_groups:
       policies: [Manual]
       flatten: true
       filter: |-
-        (?ix)
-          🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
-        | [沪深广京杭莞苏粤]日
-        | (?<![a-z]) (?:
-              JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
-            | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
-          ) (?![a-z])
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
+          | [沪深广京杭莞苏粤]日
+          | (?<![a-z]) (?:
+                JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
+              | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
+            ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Japan.png
 
   - smart:
@@ -304,23 +360,29 @@ policy_groups:
       policies: [Manual]
       flatten: true
       filter: |-
-        (?ix)
-          🇺🇸 | 美国 | 美國 | 美西 | 美东 | 美東 | [沪深广京杭莞苏粤]美
-        | 纽约 | 紐約 | 洛杉矶 | 洛杉磯 | 旧金山 | 舊金山 | 芝加哥 | 休斯顿 | 休斯頓
-        | 迈阿密 | 邁阿密 | 西雅图 | 西雅圖 | 波士顿 | 波士頓 | 华盛顿 | 華盛頓
-        | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣地亚哥 | 聖地亞哥
-        | 达拉斯 | 達拉斯 | 凤凰城 | 鳳凰城 | 亚特兰大 | 亞特蘭大 | 丹佛
-        | 盐湖城 | 鹽湖城 | 波特兰 | 波特蘭 | 硅谷 | 矽谷 | 俄勒冈 | 俄勒岡
-        | 弗吉尼亚 | 弗吉尼亞 | 维吉尼亚 | 維吉尼亞 | 阿什本 | 新泽西 | 新澤西
-        | (?<![a-z]) (?:
-              USA? | united\s*states
-            | los\s*angeles | new\s*york | san\s*francisco | chicago | houston | miami
-            | seattle | boston | washington | las\s*vegas | san\s*jose | san\s*diego | denver
-            | dallas | phoenix | atlanta | salt\s*lake(?:\s*city)? | portland
-            | silicon\s*valley | oregon | virginia | ashburn | new\s*jersey | newark
-            | LAX | SJC | SFO | ORD | JFK | DFW | IAD | PHX | ATL | BOS | MIA | EWR
-            | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP | SEA | LAS | DEN | SAN
-          ) (?![a-z])
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇺🇸 | 美国 | 美國 | 美西 | 美东 | 美東 | [沪深广京杭莞苏粤]美
+          | 纽约 | 紐約 | 洛杉矶 | 洛杉磯 | 旧金山 | 舊金山 | 芝加哥 | 休斯顿 | 休斯頓
+          | 迈阿密 | 邁阿密 | 西雅图 | 西雅圖 | 波士顿 | 波士頓 | 华盛顿 | 華盛頓
+          | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣克拉拉 | 聖克拉拉 | 圣地亚哥 | 聖地亞哥
+          | 达拉斯 | 達拉斯 | 凤凰城 | 鳳凰城 | 亚特兰大 | 亞特蘭大 | 丹佛
+          | 盐湖城 | 鹽湖城 | 波特兰 | 波特蘭 | 硅谷 | 矽谷 | 俄勒冈 | 俄勒岡
+          | 弗吉尼亚 | 弗吉尼亞 | 维吉尼亚 | 維吉尼亞 | 阿什本 | 新泽西 | 新澤西
+          | (?<![a-z]) (?:
+                USA? | united\s*states
+              | los\s*angeles | new\s*york | san\s*francisco | chicago | houston | miami
+              | seattle | boston | washington | las\s*vegas | san\s*jose | santa\s*clara | san\s*diego | denver
+              | dallas | phoenix | atlanta | salt\s*lake(?:\s*city)? | portland
+              | silicon\s*valley | oregon | virginia | ashburn | new\s*jersey | newark
+              | LAX | SJC | SFO | ORD | JFK | DFW | IAD | PHX | ATL | BOS | MIA | EWR
+              | LGA | IAH | HOU | OAK | SNA | PDX | DAL | SLC | MSP | SEA | LAS | DEN | SAN
+            ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/America.png
 
   - smart:
@@ -328,9 +390,15 @@ policy_groups:
       policies: [Manual]
       flatten: true
       filter: |-
-        (?ix)
-          🇸🇬 | 新加坡 | 狮城 | 獅城 | [沪深广京杭莞苏粤]新
-        | (?<![a-z]) (?: SGP? | SIN | singapore ) (?![a-z])
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇸🇬 | 新加坡 | 狮城 | 獅城 | [沪深广京杭莞苏粤]新
+          | (?<![a-z]) (?: SGP? | SIN | singapore ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Singapore.png
 
   - smart:
@@ -338,10 +406,16 @@ policy_groups:
       policies: [Manual]
       flatten: true
       filter: |-
-        (?ix)
-          🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 台中 | 臺中 | 高雄 | 彰化 | 新北 | 桃园 | 桃園
-        | [沪深广京杭莞苏粤]台
-        | (?<![a-z]) (?: TWN? | TPE | KHH | TSA | taiwan | taipei | taichung | kaohsiung | hinet ) (?![a-z])
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇹🇼 | 台湾 | 台灣 | 臺灣 | 台北 | 臺北 | 台中 | 臺中 | 高雄 | 彰化 | 新北 | 桃园 | 桃園
+          | [沪深广京杭莞苏粤]台
+          | (?<![a-z]) (?: TWN? | TPE | KHH | TSA | taiwan | taipei | taichung | kaohsiung | hinet ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Taiwan.png
 
   - select:
@@ -356,7 +430,7 @@ policy_groups:
           | 🇺🇸 | 美国 | 美國 | 美西 | 美东 | 美東
           | 纽约 | 紐約 | 洛杉矶 | 洛杉磯 | 旧金山 | 舊金山 | 芝加哥 | 休斯顿 | 休斯頓
           | 迈阿密 | 邁阿密 | 西雅图 | 西雅圖 | 波士顿 | 波士頓 | 华盛顿 | 華盛頓
-          | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣地亚哥 | 聖地亞哥
+          | 拉斯维加斯 | 拉斯維加斯 | 圣何塞 | 聖何塞 | 圣克拉拉 | 聖克拉拉 | 圣地亚哥 | 聖地亞哥
           | 达拉斯 | 達拉斯 | 凤凰城 | 鳳凰城 | 亚特兰大 | 亞特蘭大 | 丹佛
           | 盐湖城 | 鹽湖城 | 波特兰 | 波特蘭 | 硅谷 | 矽谷 | 俄勒冈 | 俄勒岡
           | 弗吉尼亚 | 弗吉尼亞 | 维吉尼亚 | 維吉尼亞 | 阿什本 | 新泽西 | 新澤西
@@ -368,7 +442,7 @@ policy_groups:
               | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
               | USA? | united\s*states
               | los\s*angeles | new\s*york | san\s*francisco | chicago | houston | miami
-              | seattle | boston | washington | las\s*vegas | san\s*jose | san\s*diego | denver
+              | seattle | boston | washington | las\s*vegas | san\s*jose | santa\s*clara | san\s*diego | denver
               | dallas | phoenix | atlanta | salt\s*lake(?:\s*city)? | portland
               | silicon\s*valley | oregon | virginia | ashburn | new\s*jersey | newark
               | LAX | SJC | SFO | ORD | JFK | DFW | IAD | PHX | ATL | BOS | MIA | EWR
@@ -398,7 +472,15 @@ rules:
       policy: Proxy
       no_resolve: true
   - ip_cidr:
+      match: 1.0.0.1/32
+      policy: Proxy
+      no_resolve: true
+  - ip_cidr:
       match: 8.8.8.8/32
+      policy: Proxy
+      no_resolve: true
+  - ip_cidr:
+      match: 8.8.4.4/32
       policy: Proxy
       no_resolve: true
   - ip_cidr:
@@ -409,6 +491,22 @@ rules:
       match: 1.12.12.12/32
       policy: DIRECT
       no_resolve: true
+  # 防 DNS 绕过与防 WebRTC 泄露（阻断 DDR/内置 DoH 探测及全端口 STUN/TURN 穿透；若通话或联机异常可在客户端内按需禁用）。
+  - domain:
+      match: _dns.resolver.arpa
+      policy: REJECT
+  - domain:
+      match: use-application-dns.net
+      policy: REJECT
+  - protocol:
+      match: stun
+      policy: REJECT
+  - domain_wildcard:
+      match: 'stun.*'
+      policy: REJECT
+  - dest_port:
+      match: '3478,5349'
+      policy: REJECT
   # 局域网与广告
   - domain_suffix:
       match: local
@@ -426,7 +524,6 @@ rules:
       name: 私有网络
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Lan.yaml
       policy: DIRECT
-      no_resolve: true
       update_interval: 86400
   # 防止广告拦截规则集误伤微软证书吊销列表。
   - domain:
@@ -436,13 +533,11 @@ rules:
       name: 广告拦截
       match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/AdvertisingLite/AdvertisingLite_All_No_Resolve.yaml
       policy: AdBlock
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: 广告拦截补充
       match: https://raw.githubusercontent.com/RiverFlowsInUUU/RFU-Rules/main/surge-ads.list
       policy: AdBlock
-      no_resolve: true
       update_interval: 86400
 
   # 服务分流
@@ -450,127 +545,129 @@ rules:
       name: Threads
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Threads.yaml
       policy: Meta
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: FCM
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/GoogleFCM.yaml
       policy: Google
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: YouTube
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/YouTube.yaml
       policy: YouTube
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: TikTok
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/TikTok.yaml
       policy: TikTok
-      no_resolve: true
-      update_interval: 86400
-  - rule_set:
-      name: 国内AI
-      match: https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/egern/cn.yaml
-      policy: DIRECT
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: 海外AI
       match: https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/egern/global.yaml
       policy: AI
-      no_resolve: true
+      update_interval: 86400
+  # 避免国内 AI 规则集将锁国区的国产大模型国际站或海外 API 强制直连。
+  - domain_suffix:
+      match: qwen.ai
+      policy: AI
+  - domain_suffix:
+      match: qwenlm.ai
+      policy: AI
+  - domain_suffix:
+      match: z.ai
+      policy: AI
+  - domain_suffix:
+      match: minimax.io
+      policy: AI
+  - domain_suffix:
+      match: moonshot.ai
+      policy: AI
+  - rule_set:
+      name: 国内AI
+      match: https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/egern/cn.yaml
+      policy: DIRECT
       update_interval: 86400
   - rule_set:
       name: Google
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Google.yaml
       policy: Google
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: GitHub
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/GitHub.yaml
       policy: GitHub
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Apple
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Apple.yaml
       policy: Apple
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Telegram
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Telegram.yaml
       policy: Telegram
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Discord
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Discord.yaml
       policy: Discord
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Twitter
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Twitter.yaml
       policy: Twitter
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Facebook
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Facebook.yaml
       policy: Meta
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Instagram
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Instagram.yaml
       policy: Meta
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: WhatsApp
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Whatsapp.yaml
       policy: Meta
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Netflix
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Netflix.yaml
       policy: Netflix
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Spotify
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Spotify.yaml
       policy: Spotify
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: PayPal
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/PayPal.yaml
       policy: PayPal
-      no_resolve: true
       update_interval: 86400
   - rule_set:
       name: Microsoft
       match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Microsoft.yaml
       policy: Microsoft
-      no_resolve: true
       update_interval: 86400
 
   # 国内与兜底
-  # 避免国内综合规则集中的 stripe 关键词抢先匹配海外 Stripe 辅助域名（stripe.com 已由上方「海外AI」接管）。
+  # 避免国内综合规则集抢先匹配海外 Stripe 辅助域名及海外测漏站点（stripe.com 已由上方「海外AI」接管）。
   - domain_keyword:
       match: stripe
+      policy: Proxy
+  - domain_keyword:
+      match: browserleaks
+      policy: Proxy
+  - domain_suffix:
+      match: whatismyip.com
       policy: Proxy
   - rule_set:
       name: 国内综合
       match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/ChinaMax/ChinaMax_All_No_Resolve.yaml
       policy: DIRECT
-      no_resolve: true
       update_interval: 86400
   - domain_suffix:
       match: cn

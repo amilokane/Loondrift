@@ -7,9 +7,9 @@
 <p><strong>轻量、零泄露、开箱即用的 iOS 分流配置（Egern &amp; Loon）</strong></p>
 
 <p>
-  <a href="Egern.yaml"><img src="https://img.shields.io/badge/Egern-v3.2-0d9488?style=flat-square&logo=apple&logoColor=white" alt="Egern v3.2" /></a>
+  <a href="Egern.yaml"><img src="https://img.shields.io/badge/Egern-v3.3-0d9488?style=flat-square&logo=apple&logoColor=white" alt="Egern v3.3" /></a>
   <a href="Loon.conf"><img src="https://img.shields.io/badge/Loon-v1.0.3-0284c7?style=flat-square&logo=safari&logoColor=white" alt="Loon v1.0.3" /></a>
-  <a href="plugin/ip-attribution.yaml"><img src="https://img.shields.io/badge/IP%20Attribution-242%20Rules-10b981?style=flat-square" alt="IP Attribution" /></a>
+  <a href="plugin/ip-attribution.yaml"><img src="https://img.shields.io/badge/IP%20Attribution-269%20Rules-10b981?style=flat-square" alt="IP Attribution" /></a>
   <a href="plugin/LICENSE"><img src="https://img.shields.io/badge/Plugin-GPL--3.0-334155?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
@@ -29,9 +29,9 @@
 
 | 特性 | 说明 |
 | :--- | :--- |
-| **Fake-IP 零泄露 DoH 架构** | 默认 Fake-IP 降低海外建连延迟，仅对局域网、推送、连通性探测、NTP/STUN 及常见路由器返回真 IP；纯 IP 加密 DoH 分流无明文泄露 |
-| **全链路 Smart 智能选优** | `Smart` 按延迟、抖动与成功率评分并加权 `<1x` / `1x` / `>1x` 倍率；五大主力地区同步采用 `smart` 健康度选优，减少误切换断连 |
-| **AI 与主流服务精细分流** | DeepSeek、豆包等国内 AI 自动直连；ChatGPT、Claude、Gemini、Grok、Cursor、Copilot 等海外 AI 独立聚合 |
+| **DNS & WebRTC 双重零泄露** | 默认 Fake-IP 降低海外建连延迟，仅对局域网、推送、连通性探测、NTP 及路由器返回真 IP；纯 IP DoH 分流配合 DDR/内置 DoH 拦截与全端口 `stun` 阻断，杜绝 DNS 与 WebRTC 泄露 |
+| **全链路 Smart 智能选优** | `Smart` 与五大主力地区统一按站点真实响应选优（v2.22+）并同步加权 `<1x` / `1x` / `>1x` 倍率；协议级自适应 QUIC 策略兼顾 TCP 节点稳定与 UDP 节点吞吐 |
+| **AI 与主流服务精细分流** | DeepSeek、豆包等国内 AI 自动直连，通义/智谱等锁国区国际站与 ChatGPT、Claude、Gemini、Grok、Cursor、Copilot 等海外 AI 独立聚合 |
 | **开箱即用去广告与增强** | Egern 内置 13 个精选模块（App 去广告、YouTube 增强、WeatherKit、IP 归属地），统一 24h 自动更新 |
 
 ---
@@ -42,7 +42,7 @@
 
 | 客户端 | 文件 | 版本 | 远程导入链接 |
 | :--- | :--- | :---: | :--- |
-| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.2` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
+| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.3` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
 | **Loon** | [`Loon.conf`](Loon.conf) | `1.0.3` | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Loon.conf` |
 | **Loon 插件** | [`plugin/ip-attribution.plugin`](plugin/ip-attribution.plugin) | — | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.plugin` |
 
@@ -74,7 +74,7 @@
 | **流媒体** | `YouTube` / `TikTok` / `Netflix` / `Spotify` | `Proxy`（TikTok 默认 `Japan`） | 音视频流媒体集中分组 |
 | **社交通讯** | `Telegram` / `Discord` / `Twitter` / `Meta` | `Proxy` | `Meta` 覆盖 Threads、Facebook、Instagram、WhatsApp |
 | **常用直连** | `Apple` / `Microsoft` / `PayPal` | `DIRECT` | 默认直连降延迟与风控，可随时切代理 |
-| **节点池** | `Smart` / `Hong Kong` / `Japan` / `United States` / `Singapore` / `Taiwan` / `Other Regions` | 智能选优 / 手动 | 五大地区均采用 `smart` 健康度选优（平滑抖动与切换滞回），其余归入 `Other Regions` |
+| **节点池** | `Smart` / `Hong Kong` / `Japan` / `United States` / `Singapore` / `Taiwan` / `Other Regions` | 智能选优 / 手动 | `Smart` 与五大地区均采用 `smart` 按站点选优并统一内置倍率权重，其余归入 `Other Regions` |
 | **兜底开关** | `AdBlock` / `Final` | `REJECT` / `Proxy` | 广告总开关与未命中兜底，稳居最底 |
 
 <details>
@@ -82,7 +82,7 @@
 
 <br />
 
-`Smart` 将节点综合评分乘以倍率系数（**系数越小越优先**），自动排除名称含「直连」或 `DIRECT` 的节点：
+`Smart` 与五大地区策略组均将节点综合评分乘以倍率系数（**系数越小越优先**），自动排除名称含「直连」或 `DIRECT` 的节点：
 
 | 节点倍率特征 | 系数 | 调度策略 |
 | :--- | :---: | :--- |
@@ -95,17 +95,18 @@
 </details>
 
 <details>
-<summary><strong>Fake-IP 与纯 IP DoH 零泄露架构</strong></summary>
+<summary><strong>Fake-IP、纯 IP DoH 与 WebRTC 零泄露架构</strong></summary>
 
 <br />
 
-默认使用 Fake-IP（代理流量免本地 DNS 往返且零泄露），`real_ip_domains` 仅放行局域网、APNs 推送、Captive Portal 连通性探测、NTP/STUN、微信/QQ 本地回环与常见路由器域名；同时启用 `hijack_dns: ['*']`，所有 DoH 上游均为纯 IP，引导 DNS 为 `223.5.5.5` / `119.29.29.29`：
+默认使用 Fake-IP（代理流量免本地 DNS 往返且零泄露），`real_ip_domains` 仅放行局域网、APNs 推送、Captive Portal 连通性探测、NTP、微信/QQ 本地回环与常见路由器域名；同时启用 `hijack_dns: ['*']`，阻断 `_dns.resolver.arpa` / `use-application-dns.net` 自动 DoH 绕过与全端口 `stun` / WebRTC 探测（若个别通话或联机异常可在客户端规则页按需禁用 STUN 拦截），所有 DoH 上游均为纯 IP，引导 DNS 为 `223.5.5.5` / `119.29.29.29`：
 
 | 匹配范围 | 上游 DNS | 路径 |
 | :--- | :--- | :---: |
+| `_dns.resolver.arpa` / `use-application-dns.net` / `stun.*` | `reject` | `REJECT` |
 | `.local` / `.lan` / `.localdomain` / `.home.arpa` / `Lan` | 系统 DNS | 当前网络 |
-| 国内 AI / `ChinaMax`（与分流复用同一规则集）/ `.cn` / Apple / Microsoft / PayPal | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | `DIRECT` |
-| 海外服务规则集 / `stripe` & 其余未知域名 | Cloudflare & Google DoH（`1.1.1.1` / `8.8.8.8`） | 经 `Proxy` |
+| 国内 AI（排除锁国区国际站）/ `ChinaMax`（与分流复用同一规则集）/ `.cn` / Apple / Microsoft / PayPal | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | `DIRECT` |
+| 海外服务规则集 / 锁国区 AI 国际站 / `stripe` / 测漏站点 & 其余未知域名 | Cloudflare & Google DoH（`1.1.1.1` / `8.8.8.8`） | 经 `Proxy` |
 | 代理节点自身域名（`proxy_nameservers`） | 阿里 & 腾讯 DoH（`223.5.5.5` / `1.12.12.12`） | 强制直连 |
 
 所有默认代理服务规则集均位于国内集合之前，避免个别域名被国内集合抢先命中。
@@ -158,7 +159,7 @@
 
 ## IP 归属地分流
 
-覆盖微博、哔哩哔哩、知乎、抖音、小红书、微信、网易云音乐等 30+ 常见 App，共 **242 条规则**（193 条代理 / 28 条直连 / 21 条拒绝），基于 [SunsetMkt/anti-ip-attribution](https://github.com/SunsetMkt/anti-ip-attribution) 转换并补充。
+覆盖微博、哔哩哔哩、知乎、抖音、小红书、微信、网易云音乐等 30+ 常见 App，共 **269 条规则**（186 条代理 / 28 条直连 / 55 条拒绝），基于 [SunsetMkt/anti-ip-attribution](https://github.com/SunsetMkt/anti-ip-attribution) 转换并补充广告、HTTPDNS 与 STUN 防泄露拦截。
 
 | 客户端 | 独立导入地址 | 使用说明 |
 | :--- | :--- | :--- |

@@ -1,4 +1,4 @@
-# Loondrift for Egern · 3.3 · amilokane
+# Loondrift for Egern · 3.6 · amilokane
 # 版本规则：每次更新小数位加 1，满 10 进位（2.9 之后是 3.0）。
 # 在 Egern 内将自己的订阅添加到「Airport」。
 
@@ -100,7 +100,7 @@ dns:
         match: https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/egern/global.yaml
         value: PUBLIC-DOH
     - proxy_rule_set:
-        match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Google.yaml
+        match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/Google/Google.yaml
         value: PUBLIC-DOH
     - proxy_rule_set:
         match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/GitHub.yaml
@@ -222,7 +222,7 @@ policy_groups:
   # 总控
   - select:
       name: Proxy
-      policies: [Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
+      policies: [Smart, Manual, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Proxy.png
 
   - select:
@@ -234,80 +234,80 @@ policy_groups:
   # AI 与开发
   - select:
       name: AI
-      policies: [United States, Proxy, Smart, Hong Kong, Japan, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [United States, Proxy, Manual, Smart, Hong Kong, Japan, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/OpenAI.png
 
   - select:
       name: Google
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Google.png
 
   - select:
       name: GitHub
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/GitHub.png
 
   # 流媒体
   - select:
       name: YouTube
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/YouTube.png
 
   - select:
-      name: TikTok
-      policies: [Japan, Proxy, Smart, Hong Kong, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/TikTok.png
-
-  - select:
       name: Netflix
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Netflix.png
 
   - select:
       name: Spotify
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Spotify.png
+
+  - select:
+      name: TikTok
+      policies: [Japan, Proxy, Manual, Smart, Hong Kong, United States, Singapore, Taiwan, Other Regions, DIRECT]
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/TikTok.png
 
   # 社交通讯
   - select:
       name: Telegram
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Telegram.png
 
   - select:
-      name: Discord
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Discord.png
-
-  - select:
       name: Twitter
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Twitter.png
 
   - select:
+      name: Discord
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
+      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Discord.png
+
+  - select:
       name: Meta
-      policies: [Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual, DIRECT]
+      policies: [Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, DIRECT]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Meta.png
 
   # 常用直连
   - select:
       name: Apple
-      policies: [DIRECT, Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
+      policies: [DIRECT, Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Apple.png
 
   - select:
       name: Microsoft
-      policies: [DIRECT, Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
+      policies: [DIRECT, Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Microsoft.png
 
   - select:
       name: PayPal
-      policies: [DIRECT, Proxy, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions, Manual]
+      policies: [DIRECT, Proxy, Manual, Smart, Hong Kong, Japan, United States, Singapore, Taiwan, Other Regions]
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/PayPal.png
 
   # 节点池
-  # 低于 1 倍（含 0 倍或「低倍」）的节点优先，1 倍与未标倍率的其次，高于 1 倍或「高倍」的排最后。
-  # 系数乘在节点评分上，越小越优先；高倍（>1）与低倍（<1）按声明顺序匹配，未命中的按 1 计。
+  # 低倍率节点的评分乘以 0.5，1 倍与未标倍率的按 1 计，高倍率节点乘以 3。
+  # 系数越小越优先，实际选择还取决于节点健康评分。高倍与低倍按声明顺序匹配。
   # 独立的 0.5 兼容旧命名，v0.8 等版本号忽略。名称带「直连」的节点不参与自动选择。
   - smart:
       name: Smart
@@ -315,45 +315,9 @@ policy_groups:
       flatten: true
       filter: '(?i)^(?!.*(?:直连|DIRECT)).+$'
       priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Auto.png
-
-  - smart:
-      name: Hong Kong
-      policies: [Manual]
-      flatten: true
-      filter: |-
-        (?ix)^
-        (?!.*(?:直连|DIRECT))
-        .*(?:
-            🇭🇰 | 香港 | [沪深广京杭莞苏粤]港
-          | (?<![a-z]) (?: HKG? | hong\s*kong ) (?![a-z])
-        )
-      priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/HongKong.png
-
-  - smart:
-      name: Japan
-      policies: [Manual]
-      flatten: true
-      filter: |-
-        (?ix)^
-        (?!.*(?:直连|DIRECT))
-        .*(?:
-            🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
-          | [沪深广京杭莞苏粤]日
-          | (?<![a-z]) (?:
-                JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
-              | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
-            ) (?![a-z])
-        )
-      priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
-      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Japan.png
 
   - smart:
       name: United States
@@ -381,9 +345,45 @@ policy_groups:
             ) (?![a-z])
         )
       priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/America.png
+
+  - smart:
+      name: Hong Kong
+      policies: [Manual]
+      flatten: true
+      filter: |-
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇭🇰 | 香港 | [沪深广京杭莞苏粤]港
+          | (?<![a-z]) (?: HKG? | hong\s*kong ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/HongKong.png
+
+  - smart:
+      name: Japan
+      policies: [Manual]
+      flatten: true
+      filter: |-
+        (?ix)^
+        (?!.*(?:直连|DIRECT))
+        .*(?:
+            🇯🇵 | 日本 | 東京 | 东京 | 大阪 | 京都 | 名古屋 | 福冈 | 福岡 | 札幌 | 冲绳 | 沖繩 | 埼玉 | 崎玉
+          | [沪深广京杭莞苏粤]日
+          | (?<![a-z]) (?:
+                JPN? | japan | tokyo | osaka | kyoto | nagoya | fukuoka | sapporo | okinawa | saitama
+              | NRT | HND | KIX | FUK | NGO | OSA | CTS | SDJ | OKA
+            ) (?![a-z])
+        )
+      priorities:
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
+      icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Japan.png
 
   - smart:
       name: Singapore
@@ -397,8 +397,8 @@ policy_groups:
           | (?<![a-z]) (?: SGP? | SIN | singapore ) (?![a-z])
         )
       priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Singapore.png
 
   - smart:
@@ -414,8 +414,8 @@ policy_groups:
           | (?<![a-z]) (?: TWN? | TPE | KHH | TSA | taiwan | taipei | taichung | kaohsiung | hinet ) (?![a-z])
         )
       priorities:
-        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 10
-        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.1
+        '(?i)高倍|(?<![a-z\d.])(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:[2-9]\d*|1\d+)(?:\.\d+)?|0*1\.0*[1-9]\d*)(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 3
+        '(?i)低倍|(?<![a-z\d.])(?:(?:[x*×✕✖⨯⨉]|倍率\s*[:：]?)\s*(?:0*(?:0\.\d+)|0+(?!\.\d))|0\.\d*[1-9]\d*)(?![a-z\d.])|(?<![\d.])(?:0*(?:0\.\d+)|0+(?!\.\d))(?!\s+(?:[x*×✕✖⨯⨉]|倍率)\s*[:：]?\s*\d)\s*(?:[x*×✕✖⨯⨉]|倍率(?!\s*[:：])|倍(?!率))(?![a-z\d.])': 0.5
       icon: https://raw.githubusercontent.com/AIsouler/MyClash/main/Icons/png/Taiwan.png
 
   - select:
@@ -589,7 +589,7 @@ rules:
       update_interval: 86400
   - rule_set:
       name: Google
-      match: https://raw.githubusercontent.com/Valiumlove/MultiClientProxyCore/main/rules/Egern/Google.yaml
+      match: https://raw.githubusercontent.com/Repcz/EgernRules/X/Rules/Google/Google.yaml
       policy: Google
       update_interval: 86400
   - rule_set:
@@ -726,14 +726,3 @@ modules:
     url: https://egern.pages.dev/modules/fmz200/wool_scripts/Loon/plugin/split/partD/AllFootball.yaml
     enabled: true
     update_interval: 86400
-  - name: iRingo WeatherKit
-    url: https://egern.pages.dev/modules/NSRingo/WeatherKit/modules/iRingo.WeatherKit.Rewrite.yaml
-    enabled: true
-    update_interval: 86400
-
-  - name: IP Attribution
-    url: https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.yaml
-    enabled: true
-    update_interval: 86400
-    compat_arguments:
-      PROXY: Proxy

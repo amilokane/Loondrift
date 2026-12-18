@@ -5,7 +5,7 @@
 <p><strong>轻量 · 零泄露 · 开箱即用的多端代理分流配置</strong></p>
 
 <p>
-  <code>Egern v3.3</code> &nbsp;·&nbsp;
+  <code>Egern v3.6</code> &nbsp;·&nbsp;
   <code>Bettbox v1.3</code> &nbsp;·&nbsp;
   <code>Loon v1.0.3</code> &nbsp;·&nbsp;
   <code>IP Attribution</code>
@@ -31,13 +31,13 @@
 
 | 客户端 | 文件 | 版本 | 适用形态 | 远程地址 |
 | :--- | :--- | :---: | :--- | :--- |
-| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.3` | iOS / macOS 完整配置 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
+| **Egern** | [`Egern.yaml`](Egern.yaml) | `3.6` | iOS / macOS 完整配置 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Egern.yaml` |
 | **Bettbox** | [`Bettbox.js`](Bettbox.js) | `1.3` | Mihomo 内核 JS 覆写脚本 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Bettbox.js` |
 | **Loon** | [`Loon.conf`](Loon.conf) | `1.0.3` | iOS / macOS 完整配置 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/Loon.conf` |
 | **Loon 插件** | [`ip-attribution.plugin`](plugin/ip-attribution.plugin) | — | IP 归属地分流插件 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.plugin` |
 
 > [!NOTE]
-> - `plugin/ip-attribution.yaml` 已内置于 `Egern.yaml`，Egern 用户无需重复导入。
+> - Egern 用户可按需单独导入 [IP 归属地模块](plugin/ip-attribution.yaml)。
 > - `Bettbox.js` 已内置防泄露 Fake-IP DNS，使用时请在 Bettbox 设置中关闭 **覆写 DNS**，避免重复覆盖。
 
 ---
@@ -49,7 +49,7 @@
 | **DNS 与防泄露** | Fake-IP + 纯 IP DoH + 拦截 DDR/DoH 探测与全端口 STUN | Fake-IP + 纯 IP DoH + 机场私有 DNS 隔离 + 精准屏蔽代理 QUIC | `hijack-dns` + `disable-stun` + 内置 DNS 防泄露与 HTTPDNS 拦截插件 |
 | **智能选路** | `Smart` 与五大地区全链路按站点响应选优 + 倍率权重 | 三档倍率 `Smart` + 双层地区组（自动测速 / 随时手选）+ 跨区中转剥离 | `自动优选` 过滤高倍 + 五大地区 `fallback` + 低/高倍率独立分组 |
 | **核心分流** | 25 个可见组，覆盖海外/国内 AI、流媒体、社交与常用直连 | 23 项图形化开关，额外内置 **Game** 与 **Crypto** 专区分流 | 精简实用分组，海外 AI 默认美区、国内 AI 自动直连 |
-| **规则与去广告** | `MultiClientProxyCore` 规则集 + 内置 13 个去广告/增强模块 | 默认二进制 `.mrs` 规则集（可选 CDN 加速 / YAML 回退） | `blackmatrix7` 规则集 + 内置 15 个可莉去广告/增强插件 |
+| **规则与去广告** | Google 采用 `Repcz/EgernRules`，其他服务以 `MultiClientProxyCore` 为主，内置 11 个去广告/增强模块 | 默认二进制 `.mrs` 规则集（可选 CDN 加速 / YAML 回退） | `blackmatrix7` 规则集 + 内置 15 个可莉去广告/增强插件 |
 
 ---
 
@@ -66,11 +66,13 @@
 | :--- | :--- | :---: | :--- |
 | **总控** | `Proxy` / `Manual` | `Smart` / 全节点 | 主出口与全量手动选节点，首页置顶 |
 | **AI 与开发** | `AI` / `Google` / `GitHub` | `Proxy`（AI 默认 `United States`） | 海外 AI 与锁国区国际站聚合、Google/FCM、开源生态 |
-| **流媒体** | `YouTube` / `TikTok` / `Netflix` / `Spotify` | `Proxy`（TikTok 默认 `Japan`） | 音视频流媒体集中分组 |
-| **社交通讯** | `Telegram` / `Discord` / `Twitter` / `Meta` | `Proxy` | `Meta` 覆盖 Threads、Facebook、Instagram、WhatsApp |
+| **流媒体** | `YouTube` / `Netflix` / `Spotify` / `TikTok` | `Proxy`（TikTok 默认 `Japan`） | 音视频流媒体集中分组 |
+| **社交通讯** | `Telegram` / `Twitter` / `Discord` / `Meta` | `Proxy` | `Meta` 覆盖 Threads、Facebook、Instagram、WhatsApp |
 | **常用直连** | `Apple` / `Microsoft` / `PayPal` | `DIRECT` | 默认直连降延迟与风控，可随时切代理 |
-| **节点池** | `Smart` / `Hong Kong` / `Japan` / `United States` / `Singapore` / `Taiwan` / `Other Regions` | 智能选优 / 手动 | `Smart` 与五大地区均内置倍率权重，其余归入 `Other Regions` |
-| **兜底开关** | `AdBlock` / `Final` | `REJECT` / `Proxy` | 广告总开关与未命中兜底，稳居最底 |
+| **节点池** | `Smart` / `United States` / `Hong Kong` / `Japan` / `Singapore` / `Taiwan` / `Other Regions` | 智能选优 / 手动 | `Smart` 与五大地区均内置倍率权重，其余归入 `Other Regions` |
+| **兜底开关** | `AdBlock` / `Final` | `REJECT` / `Proxy` | `AdBlock` 控制两组广告规则，选 `DIRECT` 时命中请求直接连接。去广告模块独立启停。`Final` 处理未命中请求。 |
+
+各服务组将默认出口放在首位，其余选项按 `Proxy` → `Manual` → `Smart` → 香港 → 日本 → 美国 → 新加坡 → 台湾 → 其他地区 → `DIRECT` 排列，已置顶的选项只显示一次。
 
 <details>
 <summary><strong>Smart 倍率权重与地区识别</strong></summary>
@@ -79,9 +81,9 @@
 
 | 节点倍率特征 | 系数 | 调度策略 |
 | :--- | :---: | :--- |
-| `<1x`（含 `0x` 或「低倍」），如 `0.5x`、`x0.8`、`0.2倍`、`0.5` | `0.1` | 优先选用 |
+| `<1x`（含 `0x` 或「低倍」），如 `0.5x`、`x0.8`、`0.2倍`、`0.5` | `0.5` | 优先选用 |
 | `1x` 或未标倍率（自动忽略 `v0.8` 等版本号） | `1` | 正常参与 |
-| `>1x` 或含「高倍」，如 `1.5x`、`2x`、`倍率:3` | `10` | 尽量避开 |
+| `>1x` 或含「高倍」，如 `1.5x`、`2x`、`倍率:3` | `3` | 降低优先级 |
 
 五大地区自动识别国旗、繁简中英文地名、常见机场三字码（如 `LAX`、`SEA`、`HND`、`SIN`、`TPE`、`KHH`）、台湾 `Hinet` 及中转简称（如 `沪港`、`深日`、`广美`）。
 
@@ -103,12 +105,12 @@
 </details>
 
 <details>
-<summary><strong>内置 13 个模块清单（默认启用 · 24h 自动更新）</strong></summary>
+<summary><strong>内置 11 个模块清单（默认启用 · 24h 自动更新）</strong></summary>
 
 | 分类 | 模块 |
 | :--- | :--- |
 | **广告净化 (10)** | 去广告合集 (`blockAds`)、微博去广告&净化、哔哩哔哩、百度贴吧、斗鱼直播、闲鱼、淘宝、拼多多、网易云音乐、懂球帝 |
-| **功能增强 (3)** | YouTube 增强、iRingo WeatherKit、IP Attribution |
+| **功能增强 (1)** | YouTube 增强 |
 
 </details>
 
@@ -191,7 +193,7 @@
 
 | 客户端 | 规则数 | 独立导入地址 | 说明 |
 | :--- | :---: | :--- | :--- |
-| **Egern** | 269 条（186 代理 / 28 直连 / 55 拒绝） | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.yaml` | `Egern.yaml` 已内置（默认 `PROXY: Proxy`） |
+| **Egern** | 269 条（186 代理 / 28 直连 / 55 拒绝） | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.yaml` | 按需单独导入，默认 `PROXY: Proxy` |
 | **Loon** | 242 条 | `https://raw.githubusercontent.com/amilokane/Loondrift/main/plugin/ip-attribution.plugin` | 单独导入并将 `PROXY` 绑定至目标策略组 |
 
 ---
